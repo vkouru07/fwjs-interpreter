@@ -35,21 +35,15 @@ EQUAL     : '==' ;
 ID        : [a-zA-Z_][a-zA-Z0-9_]* ;                 // <-- 
 
 // Whitespace and comments
-NEWLINE   : '\r'? '\n' | '\r\n' | '\n' -> skip ;                    // <--  added the | '\r\n' | '\n' part
+NEWLINE   : '\r'? '\n' -> skip ;                    // <--  added the | '\r\n' | '\n' part
 LINE_COMMENT  : '//' ~[\n\r]* -> skip ;
 WS            : [ \t]+ -> skip ; // ignore whitespace
-BLOCK_COMMENT : '/*' (.)*? '*/' -> skip                        // <-- 
+BLOCK_COMMENT : '/*' (.)*? '*/' -> skip  ;                      // <--
 
 // ***Parsing rules ***
 
 /** The start rule */
 prog: stat+ ;
-
-function_definition : FUNCTION '(' definition_params ')' block 
-	| FUNCTION '()' block ; 
-
-function_call : FUNCTION '(' call_params ')' 
-	| FUNCTION '()' 
 
 definition_params : 
 	| ID
@@ -59,7 +53,10 @@ definition_params :
 call_params :
 	| ID 
 	| expr
-	| param ',' param
+	| ID ',' ID
+	| ID ',' expr
+	| expr ',' ID
+	| expr ',' expr
 	; 
 
 var_declaration : 'var' assignment ; 
@@ -82,11 +79,11 @@ expr: expr op=( '*' | '/' | '%' ) expr                  # MulDivMod
     | expr op=( '<' | '>' | '<=' | '>=' | '==' ) expr   # Compare
     | INT                                               # int
     | '(' expr ')'                                      # parens
-	| function_definition								# functionDefinition
-	| function_call										# functionCall
+	| FUNCTION '(' definition_params? ')' block  		# functionDefinition
+	| FUNCTION '(' call_params? ')' 					# functionCall
 	| var_declaration									# variableDeclaration
 	| var_reference										# variableReference
-	| assignment										# assignment
+	| assignment										# assignmentR
     ;
 
 block: '{' stat* '}'                                    # fullBlock
