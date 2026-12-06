@@ -75,4 +75,47 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
     public Expression visitSimpBlock(FeatherweightJavaScriptParser.SimpBlockContext ctx) {
         return visit(ctx.stat());
     }
+
+    // added new code below:
+
+    // get operation for binary expressions
+    public Op getOp(String op) {
+        switch (op) {
+            case "+": return Op.ADD;
+            case "-": return Op.SUBTRACT;
+            case "*": return Op.MULTIPLY;
+            case "/": return Op.DIVIDE;
+            case "%": return Op.MOD;
+            case "==": return Op.EQ;
+            case "<": return Op.LT;
+            case ">": return Op.GT;
+            case "<=": return Op.LE;
+            case ">=": return Op.GE;
+            default: throw new RuntimeException("Unknown operator: " + op);
+        }
+    }
+
+    // multiply, divide, and mod from the grammar
+    public Expression visitMulDivMod(FeatherweightJavaScriptParser.MulDivModContext ctx) {
+        Expression first = visit(ctx.expr(0));
+        Expression second = visit(ctx.expr(1));
+        Op op = getOp(ctx.op.getText());
+        return new BinOpExpr(first, second, op);
+    }
+
+    // add and subtract from the grammar
+    public Expression visitAddSub(FeatherweightJavaScriptParser.AddSubContext ctx) {
+        Expression first = visit(ctx.expr(0));
+        Expression second = visit(ctx.expr(1));
+        Op op = getOp(ctx.op.getText());
+        return new BinOpExpr(first, second, op);
+    }
+    // compare from the grammar, handles all comparisonn operators
+    public Expression visitCompare(FeatherweightJavaScriptParser.CompareContext ctx) {
+        Expression first = visit(ctx.expr(0));
+        Expression second = visit(ctx.expr(1));
+        Op op = getOp(ctx.op.getText());
+        return new BinOpExpr(first, second, op);
+    }
+    
 }
