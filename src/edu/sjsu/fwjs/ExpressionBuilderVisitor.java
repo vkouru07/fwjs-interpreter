@@ -127,5 +127,64 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
         Expression body = visit(ctx.block());
         return new WhileExpr(condition, body);
     }
+
+    @Override
+    public Expression visitPrint(FeatherweightJavaScriptParser.PrintContext ctx){
+        Expression exp = visit(ctx.expr());
+        return new PrintExpr(exp);
+    }
+
+    @Override
+    public Expression visitFuncDec(FeatherweightJavaScriptParser.FuncDecContext ctx){
+        String name = ctx.ID().getText();
+
+        List<String> p = new ArrayList<String>();
+        for(int i = 0; i < ctx.paramList().ID().size(); i++){
+            p.add(ctx.paramList().ID(i).getText());
+        }
+
+        Expression body = visit(ctx.block());
+        return new FuncDecExpr(name, p, body);
+    }
+
+    @Override
+    public Expression visitFuncApp(FeatherweightJavaScriptParser.FuncAppContext ctx){
+        Expression f = visit(ctx.expr(0));
+        
+        List<Expression> arg = new ArrayList<Expression>();
+        for (int i = 1; i < ctx.expr().size(); i++){
+            arg.add(visit(ctx.expr(i)));
+        }
+
+        return new FuncAppExpr(f, arg);
+    }
+
+    @Override
+    public Expression visitAssign(FeatherweightJavaScriptParser.AssignContext ctx){
+        Expression exp = visit(ctx.expr());
+        return new AssignExpr(ctx.ID().getText, exp);
+    }
+
+    @Override
+    public Expression visitBool(FeatherweightJavaScriptParser.BoolContext ctx){
+        boolean val = Boolean.parseBoolean(ctx.BOOL().getText());
+        return new ValueExpr(new BoolVal(val));
+    }
+
+    @Override
+    public Expression visitNull(FeatherweightJavaScriptParser.NullContext ctx){
+        return new ValueExpr(new NullVal());
+    }
     
+    @Override
+    public Expression visitVarDec(FeatherweightJavaScriptParser.VarDecContext ctx){
+        ///////////////
+    }
+
+    @Override
+    public Expression visitVarRef(FeatherweightJavaScriptParser.VarRefContext ctx){
+        ///////////////
+    }
+
+
 }
