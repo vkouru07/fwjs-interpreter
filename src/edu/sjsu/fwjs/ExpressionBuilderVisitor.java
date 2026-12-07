@@ -136,33 +136,33 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
 
     @Override
     public Expression visitFuncDec(FeatherweightJavaScriptParser.FuncDecContext ctx){
-        String name = ctx.ID().getText();
+        //String name = ctx.ID().getText(); <-- anonymus function have no names
 
         List<String> p = new ArrayList<String>();
-        for(int i = 0; i < ctx.paramList().ID().size(); i++){
-            p.add(ctx.paramList().ID(i).getText());
+        for(int i = 0; i < ctx.params().ID().size(); i++){
+            p.add(ctx.params().ID(i).getText());
         }
 
         Expression body = visit(ctx.block());
-        return new FuncDecExpr(name, p, body);
+        return new FunctionDeclExpr(p, body);
     }
 
     @Override
     public Expression visitFuncApp(FeatherweightJavaScriptParser.FuncAppContext ctx){
-        Expression f = visit(ctx.expr(0));
+        Expression f = visit(ctx.expr());
         
-        List<Expression> arg = new ArrayList<Expression>();
-        for (int i = 1; i < ctx.expr().size(); i++){
-            arg.add(visit(ctx.expr(i)));
+        List<Expression> args = new ArrayList<Expression>();
+        for (var arg : ctx.args().expr()) {
+            args.add(visit(arg));
         }
 
-        return new FuncAppExpr(f, arg);
+        return new FunctionAppExpr(f, args);
     }
 
     @Override
     public Expression visitAssign(FeatherweightJavaScriptParser.AssignContext ctx){
         Expression exp = visit(ctx.expr());
-        return new AssignExpr(ctx.ID().getText, exp);
+        return new AssignExpr(ctx.ID().getText(), exp);
     }
 
     @Override
