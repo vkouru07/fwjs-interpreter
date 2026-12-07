@@ -101,7 +101,7 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
         Expression first = visit(ctx.expr(0));
         Expression second = visit(ctx.expr(1));
         Op op = getOp(ctx.op.getText());
-        return new BinOpExpr(first, second, op);
+        return new BinOpExpr(op, first, second);
     }
 
     // add and subtract from the grammar
@@ -110,7 +110,7 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
         Expression first = visit(ctx.expr(0));
         Expression second = visit(ctx.expr(1));
         Op op = getOp(ctx.op.getText());
-        return new BinOpExpr(first, second, op);
+        return new BinOpExpr(op, first, second);
     }
     // compare from the grammar, handles all comparisonn operators
     @Override 
@@ -118,7 +118,7 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
         Expression first = visit(ctx.expr(0));
         Expression second = visit(ctx.expr(1));
         Op op = getOp(ctx.op.getText());
-        return new BinOpExpr(first, second, op);
+        return new BinOpExpr(op, first, second);
     }
 
     @Override
