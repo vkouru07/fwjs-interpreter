@@ -96,6 +96,7 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
     }
 
     // multiply, divide, and mod from the grammar
+    @Override
     public Expression visitMulDivMod(FeatherweightJavaScriptParser.MulDivModContext ctx) {
         Expression first = visit(ctx.expr(0));
         Expression second = visit(ctx.expr(1));
@@ -104,6 +105,7 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
     }
 
     // add and subtract from the grammar
+    @Override
     public Expression visitAddSub(FeatherweightJavaScriptParser.AddSubContext ctx) {
         Expression first = visit(ctx.expr(0));
         Expression second = visit(ctx.expr(1));
@@ -111,11 +113,19 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
         return new BinOpExpr(first, second, op);
     }
     // compare from the grammar, handles all comparisonn operators
+    @Override 
     public Expression visitCompare(FeatherweightJavaScriptParser.CompareContext ctx) {
         Expression first = visit(ctx.expr(0));
         Expression second = visit(ctx.expr(1));
         Op op = getOp(ctx.op.getText());
         return new BinOpExpr(first, second, op);
+    }
+
+    @Override
+    public Expression visitWhile(FeatherweightJavaScriptParser.WhileContext ctx) {
+        Expression condition = visit(ctx.expr());
+        Expression body = visit(ctx.block());
+        return new WhileExpr(condition, body);
     }
     
 }
