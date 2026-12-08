@@ -3,8 +3,6 @@ package edu.sjsu.fwjs;
 
 import java.util.List;
 
-import static java.util.stream.Collectors.toList;
-
 /**
  * FWJS expressions.
  */
@@ -73,17 +71,22 @@ class BinOpExpr implements Expression {
         this.e2 = e2;
     }
 
-    @SuppressWarnings("incomplete-switch")
+
     public Value evaluate(Environment env) {
         // YOUR CODE HERE
 
         Value first = this.e1.evaluate(env);
         Value second = this.e2.evaluate(env);
 
+        // Handle equality separately because operands
+        // can be integers, booleans, closures, or null.
+        if (this.op == Op.EQ) {
+            return new BoolVal(first.equals(second));
+        }
+
         IntVal firstInt = (IntVal) first;
         IntVal secondInt = (IntVal) second;
 
-        // ADD, SUBTRACT, MULTIPLY, DIVIDE, MOD, GT, GE, LT, LE, EQ
         switch (this.op) {
             case ADD:
                 return new IntVal(firstInt.toInt() + secondInt.toInt());
@@ -101,42 +104,27 @@ class BinOpExpr implements Expression {
                 return new IntVal(firstInt.toInt() / secondInt.toInt());
 
             case MOD:
+                if (secondInt.toInt() == 0) {
+                    throw new RuntimeException("Cannot modulo by zero");
+                }
                 return new IntVal(firstInt.toInt() % secondInt.toInt());
 
             case GT:
-                if (firstInt.toInt() > secondInt.toInt()) {
-                    return new BoolVal(true);
-                }
-                return new BoolVal(false);
+                return new BoolVal(firstInt.toInt() > secondInt.toInt());
 
             case GE:
-                if (firstInt.toInt() >= secondInt.toInt()) {
-                    return new BoolVal(true);
-                }
-                return new BoolVal(false);
+                return new BoolVal(firstInt.toInt() >= secondInt.toInt());
 
             case LT:
-                if (firstInt.toInt() < secondInt.toInt()) {
-                    return new BoolVal(true);
-                }
-                return new BoolVal(false);
+                return new BoolVal(firstInt.toInt() < secondInt.toInt());
 
             case LE:
-                if (firstInt.toInt() <= secondInt.toInt()) {
-                    return new BoolVal(true);
-                }
-                return new BoolVal(false);
+                return new BoolVal(firstInt.toInt() <= secondInt.toInt());
 
-            case EQ:
-                if (firstInt.toInt() == secondInt.toInt()) {
-                    return new BoolVal(true);
-                }
-                return new BoolVal(false);
-
+            default:
+                throw new RuntimeException("Not supported");
+            }
         }
-
-        throw new RuntimeException("Not supported");
-    }
 }
 
 /**
@@ -154,12 +142,22 @@ class IfExpr implements Expression {
         this.els = els;
     }
 
-   public Value evaluate(Environment env) {
+    public Value evaluate(Environment env) {
         // YOUR CODE HERE
-       if (((BoolVal)cond.evaluate(env)).toBoolean()) {
-            return thn.evaluate(env);
+
+        Value cond1 = this.cond.evaluate(env);
+        //Value thn1 = this.thn.evaluate(env);
+        //Value els1 = this.els.evaluate(env);
+
+        // if cond, evaluate thn, else evaluate els
+        if (((BoolVal) cond1).toBoolean()) {
+            return this.thn.evaluate(env);
+        } else if (this.els != null) {
+            return this.els.evaluate(env);
         }
-        return els.evaluate(env);
+
+        return new NullVal();
+
     }
 }
 
@@ -179,7 +177,7 @@ class WhileExpr implements Expression {
         // YOUR CODE HERE
         //Value cond1 = this.cond.evaluate(env);
         //Value body1 = this.body.evaluate(env);
-        Value val = new NullVal();
+        Value val = new IntVal(0); // this val keeps track of while loop value
 
         // while cond, evaluate body
         while (((BoolVal) this.cond.evaluate(env)).toBoolean()) {
@@ -202,7 +200,8 @@ class SeqExpr implements Expression {
     public Value evaluate(Environment env) {
 
         this.e1.evaluate(env);
-        return this.e2.evaluate(env);
+        Value val = this.e2.evaluate(env);
+        return val;
 
     }
 }
@@ -223,6 +222,7 @@ class VarDeclExpr implements Expression {
         env.createVar(varName, val);
 
         return val;
+
     }
 }
 
