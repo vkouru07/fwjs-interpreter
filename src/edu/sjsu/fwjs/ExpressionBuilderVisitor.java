@@ -178,12 +178,14 @@ public class ExpressionBuilderVisitor extends FeatherweightJavaScriptBaseVisitor
     
     @Override
     public Expression visitVarDec(FeatherweightJavaScriptParser.VarDecContext ctx){
-        ///////////////
+        String varstring = ctx.VAR().getText();
+        Expression expr = visit (ctx.expr());
+        return new VarDeclExpr (varstring, expr);
     }
 
     @Override
     public Expression visitVarRef(FeatherweightJavaScriptParser.VarRefContext ctx){
-        ///////////////
+        return new VarExpr (ctx.ID().getText());
     }
 
 
