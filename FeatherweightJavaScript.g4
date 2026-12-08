@@ -58,11 +58,11 @@ stat: expr SEPARATOR                                    # bareExpr
     | SEPARATOR											# empty
     ;
 
-expr: expr op=( MUL | DIV | MOD ) expr                  # MulDivMod
+expr: expr args 										# FuncApp
+    | expr op=( MUL | DIV | MOD ) expr                  # MulDivMod
 	| expr op=( ADD | SUB ) expr 						# AddSub
 	| expr op=( LT | LE | GT | GE | EQ ) expr 	        # Compare
 	| FUNCTION params block 							# FuncDec
-	| expr args 										# FuncApp
 	| VAR ID ASSIGN expr 								# VarDec
 	| ID 												# VarRef
 	| ID ASSIGN expr 									# Assign
